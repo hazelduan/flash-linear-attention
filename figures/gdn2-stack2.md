@@ -1,13 +1,11 @@
 # GDN2 Ascend chunk training A2 measurements
 
-`fc3dc93c` → `ecb5b79b`; previous PR head `618e0fef`.
+`f57982c9` → `f663cfe4`, with the previous PR on the same main revision at `a49eaaff`.
 
-Seven BF16 shapes: forward 1.1764× / training 1.1331× geometric mean. Packed T145 training latency changes: KV32 -1.088% / KV128 -2.044%.
+Seven-shape geometric mean of **1.174× forward** and **1.490× forward + backward**. The synchronized previous PR comparison is **1.316×** for training. The intermediate revision `14257825` isolates BK64 and the VK fix from the K32 state change.
 
 ![A2 measurements](gdn2-a2-stack2.png)
 
-[Samples, statistics, validation and profiles](gdn2-stack2-measurements.json)
+[Raw samples, profiles and validation](gdn2-stack2-measurements.json) · [Timing harness](gdn2-a2-bench.py)
 
-[Timing harness](gdn2-a2-bench.py): select each checkout with PYTHONPATH; `taskset -c 0-7 python gdn2-a2-bench.py --out result.json --warmups 3 --samples 10`. Use upstream → previous PR → candidate → candidate → previous PR → upstream order on physical NPU4. Packed confirmation: --case-prefix packed_ --warmups 20 --samples 200, two rounds per version.
-
-Runtime hashes match the published commit; the final validation snapshot additionally includes the wider-V tests. Unchanged intra-backward/cold/profile measurements are explicitly retained from 618e0fef. H100 remains unrun. The baseline common-state VK/K256 BF16 UB limitation is recorded separately.
+Ascend 910B3 on CANN 9.1.0 and Triton-Ascend 3.6.0. Device 7, NUMA 2 cores 72–79. Each source runs in a separate process. Each version has 20 synchronized samples per dense workload and 420 per packed control. Timing includes dispatch and allocation and excludes compilation. The K256 masked VK state case has no compilable upstream baseline and is excluded from speedup calculations.
